@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { GridColumn, GridRow } from "./interface";
+import { createSelectionStore } from "@pdf-grid-core";
+import { getCellRenderer } from "./renderers/cell-renderer";
+
+export interface GridProps {
+  columns: GridColumn[];
+  rows: GridRow[];
+  onCellEdited?: (
+    rowIndex: number,
+    columnId: string,
+    value: string
+  ) => void;
+  style?: CSSProperties;
+}
+
+/**
+ * One selection store per grid instance
+ * (Teable-style architecture)
+ */
+const selectionStore = createSelectionStore();
+
+export function Grid({
+  columns,
+  rows,
+  onCellEdited,
+  style,
+}: GridProps) {
+  const [, forceRender] = useState(0);
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const { activeCell } = selectionStore.getState();
+
+  // Focus active input
+  useEffect(() => {
+    if (!activeCell) return;
+    const key = `${activeCell.row}-${activeCell.columnId}`;
+    inputRefs.current[key]?.focus();
+  }, [activeCell]);
+
+  function handleCellClick(row: number, columnId: string) {
+    selectionStore.setActiveCell({ row, columnId });
+    forceRender((n) => n + 1);
+  }
+
+  return (
+    <div
+      className="pdf-grid"
+      tabIndex={0}
+      style={{
+        ...style,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* SCROLL CONTAINER */}
+      <div
+        className="pdf-grid-scroll"
+        style={{
+          flex: 1,
+          overflow: "auto",
+        }}
+      >
+        <table className="pdf-grid-table">
+          <thead>
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.id}
+                  className="pdf-grid-header"
+                  style={
+                    col.id === "__row__"
+                      ? {
+                          width: 42,
+                          minWidth: 42,
+                          maxWidth: 42,
+                          position: "sticky",
+                          left: 0,
+                          zIndex: 3,
+                          background: "#fff",
+                        }
+                      : {
+                          position: "sticky",
+                          top: 0,
+                          zIndex: 2,
+                          background: "#fff",
+                        }
+                  }
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={row.id}>
+                {columns.map((col) => {
+                  const key = `${rowIndex}-${col.id}`;
+                  const isActive =
+                    activeCell?.row === rowIndex &&
+                    activeCell?.columnId === col.id;
+
+                  /**
+                   * ROW CONTROL COLUMN
+                   */
+                  if (col.id === "__row__") {
+                    const CellRenderer = getCellRenderer(col.id);
+
+                    return (
+                      <td
+                        key={col.id}
+                        className="pdf-grid-cell row-control-cell"
+                        style={{
+                          width: 42,
+                          minWidth: 42,
+                          maxWidth: 42,
+                          position: "sticky",
+                          left: 0,
+                          zIndex: 1,
+                          background: "#fff",
+                        }}
+                      >
+                        {CellRenderer(row, col.id, {
+                          rowIndex,
+                          selected:
+                            selectionStore.isSelected?.(row.id) ??
+                            false,
+                          onToggle: () => {
+                            selectionStore.toggleRow?.(row.id);
+                            forceRender((n) => n + 1);
+                          },
+                        })}
+                      </td>
+                    );
+                  }
+
+                  /**
+                   * NORMAL CELLS
+                   */
+                  return (
+                    <td
+                      key={col.id}
+                      className={`pdf-grid-cell ${
+                        isActive ? "active" : ""
+                      }`}
+                      onClick={() =>
+                        handleCellClick(rowIndex, col.id)
+                      }
+                    >
+                      <input
+                        ref={(el) => {
+                          inputRefs.current[key] = el;
+                        }}
+                        value={row.cells[col.id] ?? ""}
+                        onChange={(e) =>
+                          onCellEdited?.(
+                            rowIndex,
+                            col.id,
+                            e.target.value
+                          )
+                        }
+                        className="pdf-grid-input"
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

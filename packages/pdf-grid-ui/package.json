@@ -1,0 +1,22 @@
+{
+  "name": "@pdf-grid-ui",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/*.css dist/"
+  },
+
+  "dependencies": {
+    "react": "^19.2.0",
+    "@pdf-grid-icons": "workspace:*"
+  },
+
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "typescript": "^5.9.3"
+  }
+}

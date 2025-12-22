@@ -1,5 +1,5 @@
 {
-  "columns": ["Date", "Description", "Debit", "Credit", "Balance"],
+  "columns": ["Date", "Description", "Debit", "Credit", "Balances"],
   "rows": [
     ["01-01-2024", "Opening Balance", "", "", "100,000.00"],
 

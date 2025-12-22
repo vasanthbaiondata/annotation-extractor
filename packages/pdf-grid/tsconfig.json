@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    /* Language & runtime */
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["DOM", "ES2022"],
+    "jsx": "react-jsx",
+
+    /* Output */
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "outDir": "dist",
+
+    /* Module resolution (IMPORTANT for workspace) */
+    "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@pdf-grid-core": ["../pdf-grid-core/src"]
+    },
+
+    /* Type safety */
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

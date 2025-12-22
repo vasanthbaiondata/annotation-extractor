@@ -1,0 +1,193 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ------------------------------------
+   BASE LAYOUT (CRITICAL FOR SCROLL)
+------------------------------------ */
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Explicitly reset layout (NO CENTERING) */
+body {
+  display: block;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* ------------------------------------
+   LINKS
+------------------------------------ */
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+/* ------------------------------------
+   GLOBAL BUTTONS
+------------------------------------ */
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.15s;
+}
+
+button:hover {
+  border-color: #646cff;
+}
+
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* ------------------------------------
+   GRID TOOLBAR (TEABLE STYLE)
+------------------------------------ */
+
+.grid-toolbar,
+.teable-toolbar {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  z-index: 20;
+}
+
+.toolbar-btn,
+.teable-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.toolbar-btn:hover:not(:disabled),
+.teable-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.toolbar-btn:disabled,
+.teable-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbar-btn svg,
+.teable-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* ------------------------------------
+   ADD ROW BUTTON
+------------------------------------ */
+
+.teable-add-row-btn {
+  position: absolute;
+  top: 6px;
+  left: 92px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.teable-add-row-btn:hover {
+  background: #f3f4f6;
+}
+
+/* ------------------------------------
+   GRID TABLE BASE
+------------------------------------ */
+
+.pdf-grid-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.pdf-grid-header {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.pdf-grid-cell {
+  height: 32px;
+  padding: 0;
+}
+
+.pdf-grid-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 6px 8px;
+  outline: none;
+  background: transparent;
+}
+
+/* ------------------------------------
+   LIGHT MODE
+------------------------------------ */
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+
+  a:hover {
+    color: #747bff;
+  }
+
+  button {
+    background-color: #f9f9f9;
+  }
+}
