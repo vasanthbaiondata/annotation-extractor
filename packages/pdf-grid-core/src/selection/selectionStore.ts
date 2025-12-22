@@ -25,7 +25,7 @@ export function createSelectionStore() {
     },
 
     // -----------------------------
-    // Toggle row selection
+    // Toggle single row selection
     // -----------------------------
     toggleRow(rowId: string) {
       state = {
@@ -45,7 +45,33 @@ export function createSelectionStore() {
     },
 
     // -----------------------------
-    // Clear all selection
+    // Select ALL rows (header checkbox)
+    // -----------------------------
+    selectAll(rowIds: string[]) {
+      const next: Record<string, boolean> = {};
+
+      for (const id of rowIds) {
+        next[id] = true;
+      }
+
+      state = {
+        ...state,
+        selectedRows: next,
+      };
+    },
+
+    // -----------------------------
+    // Clear ONLY row selection
+    // -----------------------------
+    clearSelection() {
+      state = {
+        ...state,
+        selectedRows: {},
+      };
+    },
+
+    // -----------------------------
+    // Full reset (cell + rows)
     // -----------------------------
     clear() {
       state = {

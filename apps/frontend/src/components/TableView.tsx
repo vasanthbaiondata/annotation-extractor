@@ -3,6 +3,7 @@ import { Grid } from "@pdf-grid";
 import type { GridColumn, GridRow } from "@pdf-grid";
 import { GridToolbar } from "@pdf-grid-ui";
 import { useRowSelection } from "../grid/useRowSelection";
+import { GridFooter } from "./grid-footer/GridFooter";
 
 type TableResponse = {
   columns: string[];
@@ -25,20 +26,18 @@ export default function TableView() {
   const [loading, setLoading] = useState(true);
 
   const rows = history.present;
-
-  // Selection logic (state only)
   const { toggleRow } = useRowSelection();
 
-  // ------------------------------------
-  // Load table
-  // ------------------------------------
+  // HARD LIMIT (GRID ONLY)
+  const PAGE_LIMIT = 50;
+
   useEffect(() => {
     async function load() {
       const res = await fetch("/mock-table.json");
       const data: TableResponse = await res.json();
 
       const cols: GridColumn[] = [
-        { id: "__row__", label: "" }, // row control column (renderer later)
+        { id: "__row__", label: "" },
         ...data.columns.map((label, i) => ({
           id: `col_${i}`,
           label,
@@ -64,9 +63,6 @@ export default function TableView() {
     load();
   }, []);
 
-  // ------------------------------------
-  // Cell edit
-  // ------------------------------------
   const onCellEdited = (
     rowIndex: number,
     columnId: string,
@@ -95,20 +91,31 @@ export default function TableView() {
 
   if (loading) return null;
 
+  // ✅ SINGLE SOURCE OF TRUTH
+  const visibleRows =
+    rows.length > PAGE_LIMIT
+      ? rows.slice(0, PAGE_LIMIT)
+      : rows;
+
   return (
-    <>
+    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <GridToolbar
-        canUndo={history.past.length > 0}
-        canRedo={history.future.length > 0}
+        canUndo={false}
+        canRedo={false}
         onUndo={() => {}}
         onRedo={() => {}}
       />
 
-      <Grid
-        columns={columns}
-        rows={rows}
-        onCellEdited={onCellEdited}
-      />
-    </>
+      <div style={{ flex: 1, overflow: "auto" }}>
+        <Grid
+          columns={columns}
+          rows={visibleRows}
+          onCellEdited={onCellEdited}
+        />
+      </div>
+
+      {/* ✅ Footer reads ONLY what Grid renders */}
+      <GridFooter visibleCount={visibleRows.length} />
+    </div>
   );
 }

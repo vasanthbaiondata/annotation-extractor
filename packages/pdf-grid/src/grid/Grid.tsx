@@ -28,7 +28,8 @@ export function Grid({
 }: GridProps) {
   const [, forceRender] = useState(0);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const { activeCell } = selectionStore.getState();
+
+  const { activeCell, selectedRows } = selectionStore.getState();
 
   // Focus active input
   useEffect(() => {
@@ -41,6 +42,12 @@ export function Grid({
     selectionStore.setActiveCell({ row, columnId });
     forceRender((n) => n + 1);
   }
+
+  // ---------- HEADER CHECKBOX STATE ----------
+  const rowIds = rows.map((r) => r.id);
+  const allSelected =
+    rowIds.length > 0 &&
+    rowIds.every((id) => selectedRows?.[id]);
 
   return (
     <div
@@ -62,37 +69,64 @@ export function Grid({
         }}
       >
         <table className="pdf-grid-table">
+          {/* ================= HEADER ================= */}
           <thead>
             <tr>
-              {columns.map((col) => (
-                <th
-                  key={col.id}
-                  className="pdf-grid-header"
-                  style={
-                    col.id === "__row__"
-                      ? {
-                          width: 42,
-                          minWidth: 42,
-                          maxWidth: 42,
-                          position: "sticky",
-                          left: 0,
-                          zIndex: 3,
-                          background: "#fff",
-                        }
-                      : {
-                          position: "sticky",
-                          top: 0,
-                          zIndex: 2,
-                          background: "#fff",
-                        }
-                  }
-                >
-                  {col.label}
-                </th>
-              ))}
+              {columns.map((col) => {
+                // ---------- ROW CONTROL HEADER ----------
+                if (col.id === "__row__") {
+                  return (
+                    <th
+                      key={col.id}
+                      className="pdf-grid-header row-control-header"
+                      style={{
+                        width: 42,
+                        minWidth: 42,
+                        maxWidth: 42,
+                        position: "sticky",
+                        left: 0,
+                        top: 0,
+                        zIndex: 4,
+                        background: "#fff",
+                        textAlign: "center",
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            selectionStore.selectAll?.(rowIds);
+                          } else {
+                            selectionStore.clearSelection?.();
+                          }
+                          forceRender((n) => n + 1);
+                        }}
+                      />
+                    </th>
+                  );
+                }
+
+                // ---------- NORMAL HEADER ----------
+                return (
+                  <th
+                    key={col.id}
+                    className="pdf-grid-header"
+                    style={{
+                      position: "sticky",
+                      top: 0,
+                      zIndex: 2,
+                      background: "#fff",
+                    }}
+                  >
+                    {col.label}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
 
+          {/* ================= BODY ================= */}
           <tbody>
             {rows.map((row, rowIndex) => (
               <tr key={row.id}>
@@ -102,9 +136,7 @@ export function Grid({
                     activeCell?.row === rowIndex &&
                     activeCell?.columnId === col.id;
 
-                  /**
-                   * ROW CONTROL COLUMN
-                   */
+                  // ---------- ROW CONTROL CELL ----------
                   if (col.id === "__row__") {
                     const CellRenderer = getCellRenderer(col.id);
 
@@ -136,9 +168,7 @@ export function Grid({
                     );
                   }
 
-                  /**
-                   * NORMAL CELLS
-                   */
+                  // ---------- NORMAL CELL ----------
                   return (
                     <td
                       key={col.id}
