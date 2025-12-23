@@ -21,7 +21,7 @@
 
 /* Active cell */
 .pdf-grid-cell.active {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #030303;
   outline-offset: -2px;
   z-index: 2;
 }
