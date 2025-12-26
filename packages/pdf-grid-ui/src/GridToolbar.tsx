@@ -1,4 +1,4 @@
-import { UndoIcon, RedoIcon } from "@pdf-grid-icons";
+import { Undo2, Redo2 } from "@pdf-grid-icons";
 import "./grid-toolbar.css";
 
 export interface GridToolbarProps {
@@ -17,21 +17,23 @@ export function GridToolbar({
   return (
     <div className="grid-toolbar">
       <button
+        type="button"
         className="toolbar-btn"
         disabled={!canUndo}
         onClick={onUndo}
         title="Undo"
       >
-        <UndoIcon />
+        <Undo2 />
       </button>
 
       <button
+        type="button"
         className="toolbar-btn"
         disabled={!canRedo}
         onClick={onRedo}
         title="Redo"
       >
-        <RedoIcon />
+        <Redo2 />
       </button>
     </div>
   );

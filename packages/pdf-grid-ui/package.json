@@ -7,7 +7,7 @@
   "files": ["dist"],
 
   "scripts": {
-    "build": "tsc -p tsconfig.json && cp src/*.css dist/"
+    "build": "tsc -p tsconfig.json && cp -r src/*.css src/toolbar dist && cp -r src/toolbar/*.css dist/toolbar"
   },
 
   "dependencies": {

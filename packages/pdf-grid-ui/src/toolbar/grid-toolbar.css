@@ -1,0 +1,40 @@
+.grid-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.grid-toolbar-group {
+  display: flex;
+  gap: 6px;
+}
+
+.grid-toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: #111827;
+}
+
+.grid-toolbar-btn:hover {
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+.grid-toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.grid-toolbar-label {
+  white-space: nowrap;
+}

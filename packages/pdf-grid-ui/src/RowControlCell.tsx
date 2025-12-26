@@ -1,4 +1,5 @@
 import { memo } from "react";
+import "./RowControlCell.css";
 
 interface RowControlCellProps {
   selected: boolean;
@@ -18,7 +19,6 @@ export const RowControlCell = memo(function RowControlCell({
         paddingLeft: 6,
       }}
     >
-      {/* Drag handle (visual only for now) */}
       <span
         style={{
           cursor: "grab",
@@ -30,7 +30,6 @@ export const RowControlCell = memo(function RowControlCell({
         ⠿
       </span>
 
-      {/* Checkbox */}
       <input
         type="checkbox"
         checked={selected}

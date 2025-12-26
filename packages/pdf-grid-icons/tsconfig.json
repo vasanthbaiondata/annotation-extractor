@@ -1,14 +1,24 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    /* Target & module */
     "target": "ES2022",
     "module": "ESNext",
-
-    "jsx": "react-jsx",
     "moduleResolution": "bundler",
 
-    "declaration": true,
-    "outDir": "dist",
+    /* React (new JSX transform – React import not required) */
+    "jsx": "react-jsx",
 
+    /* Build output */
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+
+    /* IMPORTANT: prevent TS6133 spam from SVG components */
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+
+    /* Safety */
     "strict": true,
     "skipLibCheck": true
   },

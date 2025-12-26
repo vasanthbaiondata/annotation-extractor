@@ -1,4 +1,6 @@
 {
+  "extends": "../../tsconfig.base.json",
+
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.tmp/tsconfig.app.tsbuildinfo",
 
@@ -27,13 +29,9 @@
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Linting */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    /* ✅ DO NOT ENFORCE UNUSED RULES HERE */
+    "strict": true
   },
+
   "include": ["src"]
 }

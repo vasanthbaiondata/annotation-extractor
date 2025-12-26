@@ -28,9 +28,11 @@ export default function TableView() {
   const rows = history.present;
   const { toggleRow } = useRowSelection();
 
-  // HARD LIMIT (GRID ONLY)
   const PAGE_LIMIT = 50;
 
+  // -------------------------------
+  // Load data
+  // -------------------------------
   useEffect(() => {
     async function load() {
       const res = await fetch("/mock-table.json");
@@ -56,25 +58,34 @@ export default function TableView() {
       }));
 
       setColumns(cols);
-      setHistory({ past: [], present: gridRows, future: [] });
+      setHistory({
+        past: [],
+        present: gridRows,
+        future: [],
+      });
       setLoading(false);
     }
 
     load();
   }, []);
 
+  // -------------------------------
+  // Cell edit
+  // -------------------------------
   const onCellEdited = (
     rowIndex: number,
     columnId: string,
     value: string
   ) => {
+    if (!rows[rowIndex]) return;
+
     if (columnId === "__row__") {
       toggleRow(rows[rowIndex].id);
       return;
     }
 
     setHistory((prev) => ({
-      ...prev,
+      past: [...prev.past, [...prev.present]],
       present: prev.present.map((row, idx) =>
         idx === rowIndex
           ? {
@@ -86,26 +97,65 @@ export default function TableView() {
             }
           : row
       ),
+      future: [],
     }));
+  };
+
+  // -------------------------------
+  // Undo / Redo
+  // -------------------------------
+  const undo = () => {
+    setHistory((prev) => {
+      if (prev.past.length === 0) return prev;
+
+      const previous = prev.past[prev.past.length - 1];
+      return {
+        past: prev.past.slice(0, -1),
+        present: previous,
+        future: [prev.present, ...prev.future],
+      };
+    });
+  };
+
+  const redo = () => {
+    setHistory((prev) => {
+      if (prev.future.length === 0) return prev;
+
+      const next = prev.future[0];
+      return {
+        past: [...prev.past, prev.present],
+        present: next,
+        future: prev.future.slice(1),
+      };
+    });
   };
 
   if (loading) return null;
 
-  // ✅ SINGLE SOURCE OF TRUTH
   const visibleRows =
-    rows.length > PAGE_LIMIT
-      ? rows.slice(0, PAGE_LIMIT)
-      : rows;
+    rows.length > PAGE_LIMIT ? rows.slice(0, PAGE_LIMIT) : rows;
 
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <GridToolbar
-        canUndo={false}
-        canRedo={false}
-        onUndo={() => {}}
-        onRedo={() => {}}
-      />
+      {/* Header bar (INLINE toolbar like Excel/Airtable) */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          padding: "6px 8px",
+          borderBottom: "1px solid #e5e7eb",
+          background: "#fff",
+        }}
+      >
+        <GridToolbar
+          canUndo={history.past.length > 0}
+          canRedo={history.future.length > 0}
+          onUndo={undo}
+          onRedo={redo}
+        />
+      </div>
 
+      {/* Grid */}
       <div style={{ flex: 1, overflow: "auto" }}>
         <Grid
           columns={columns}
@@ -114,7 +164,7 @@ export default function TableView() {
         />
       </div>
 
-      {/* ✅ Footer reads ONLY what Grid renders */}
+      {/* Footer */}
       <GridFooter visibleCount={visibleRows.length} />
     </div>
   );
