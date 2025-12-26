@@ -2,5 +2,21 @@
   "name": "pdf-monorepo",
   "private": true,
   "version": "0.0.0",
-  "packageManager": "pnpm@10.17.1"
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "start:frontend": "pnpm --filter frontend dev",
+    "start:backend": "pnpm --filter backend start",
+    "dev": "pnpm --filter frontend dev",
+    "build": "pnpm --filter @pdf-grid-icons build && pnpm --filter @pdf-grid-ui build && pnpm --filter @pdf-grid build && pnpm --filter frontend build",
+    "build:packages": "pnpm --filter @pdf-grid-icons build && pnpm --filter @pdf-grid-ui build && pnpm --filter @pdf-grid build",
+    "build:frontend": "pnpm --filter frontend build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "npm:rolldown-vite@7.2.5"
+    }
+  }
 }
