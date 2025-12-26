@@ -1,12 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Split from "split.js";
 import PdfViewer from "./PdfViewer";
 import TableView from "./TableView";
+import PdfUploader from "./PdfUploader";
 import "../styles/split.css";
 
 export default function SplitLayout() {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
+  const [extractedData, setExtractedData] = useState<any>(null);
+  const [uploadedPdf, setUploadedPdf] = useState<File | null>(null);
 
   useEffect(() => {
     if (!leftRef.current || !rightRef.current) return;
@@ -18,13 +21,29 @@ export default function SplitLayout() {
     });
   }, []);
 
+  const handleDataExtracted = (data: any) => {
+    setExtractedData(data);
+  };
+
+  const handlePdfUploaded = (file: File) => {
+    setUploadedPdf(file);
+  };
+
   return (
     <div className="split-container">
-      <div ref={leftRef} className="pane">
-        <PdfViewer />
+      <div className="upload-header">
+        <PdfUploader 
+          onDataExtracted={handleDataExtracted}
+          onPdfUploaded={handlePdfUploaded}
+        />
       </div>
-      <div ref={rightRef} className="pane">
-        <TableView />
+      <div className="split-content">
+        <div ref={leftRef} className="pane">
+          <PdfViewer uploadedFile={uploadedPdf} />
+        </div>
+        <div ref={rightRef} className="pane">
+          <TableView extractedData={extractedData} />
+        </div>
       </div>
     </div>
   );

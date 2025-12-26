@@ -1,0 +1,13 @@
+Welcome to PDF Viewer
+
+This is a sample document for testing the PDF viewer functionality.
+
+Please upload a PDF file using the upload button to view it here.
+
+Features:
+- PDF rendering
+- Page navigation
+- Data extraction
+- Table view
+
+Thank you for testing!

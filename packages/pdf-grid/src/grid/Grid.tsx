@@ -14,18 +14,14 @@ export interface GridProps {
   style?: CSSProperties;
 }
 
-/**
- * One selection store per grid instance
- * (Teable-style architecture)
- */
-const selectionStore = createSelectionStore();
-
 export function Grid({
   columns,
   rows,
   onCellEdited,
   style,
 }: GridProps) {
+  // Create selection store once per Grid instance using useState
+  const [selectionStore] = useState(() => createSelectionStore());
   const [, forceRender] = useState(0);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 

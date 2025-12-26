@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import type { GridRow } from "../../interface";
 
-export function rowControlCellRenderer(
-  row: GridRow,
-  _columnId: string,
+interface RowControlCellProps {
+  row: GridRow;
+  columnId: string;
   options?: {
     selected?: boolean;
     onToggle?: () => void;
     rowIndex?: number;
-  }
-) {
+  };
+}
+
+const RowControlCellComponent = memo(function RowControlCell({
+  row,
+  columnId,
+  options,
+}: RowControlCellProps) {
   const [hovered, setHovered] = useState(false);
   const selected = options?.selected ?? false;
   const rowNumber = (options?.rowIndex ?? 0) + 1;
@@ -90,5 +96,23 @@ export function rowControlCellRenderer(
         </div>
       )}
     </div>
+  );
+});
+
+export function rowControlCellRenderer(
+  row: GridRow,
+  columnId: string,
+  options?: {
+    selected?: boolean;
+    onToggle?: () => void;
+    rowIndex?: number;
+  }
+) {
+  return (
+    <RowControlCellComponent
+      row={row}
+      columnId={columnId}
+      options={options}
+    />
   );
 }
