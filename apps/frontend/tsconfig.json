@@ -1,4 +1,22 @@
 {
+   "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForModuleExport": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
@@ -6,5 +24,6 @@
     { "path": "../../packages/pdf-grid-icons" },
     { "path": "../../packages/pdf-grid-ui" },
     { "path": "../../packages/pdf-grid" }
-  ]
+  ],
+
 }

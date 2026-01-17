@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Split from "split.js";
-import PdfViewer from "./PdfViewer";
+import ImageNav from "./ImageNav";
 import TableView from "./TableView";
 import PdfUploader from "./PdfUploader";
 import "../styles/split.css";
@@ -10,6 +10,7 @@ export default function SplitLayout() {
   const rightRef = useRef<HTMLDivElement>(null);
   const [extractedData, setExtractedData] = useState<any>(null);
   const [uploadedPdf, setUploadedPdf] = useState<File | null>(null);
+  const [pageImages, setPageImages] = useState<any[]>([]);
 
   useEffect(() => {
     if (!leftRef.current || !rightRef.current) return;
@@ -27,6 +28,7 @@ export default function SplitLayout() {
 
   const handlePdfUploaded = (file: File) => {
     setUploadedPdf(file);
+    // Convert PDF to images here and set pageImages
   };
 
   return (
@@ -39,7 +41,10 @@ export default function SplitLayout() {
       </div>
       <div className="split-content">
         <div ref={leftRef} className="pane">
-          <PdfViewer uploadedFile={uploadedPdf} />
+          <ImageNav 
+            images={pageImages}
+            onPageSelect={(pageNumber) => console.log("Selected page:", pageNumber)}
+          />
         </div>
         <div ref={rightRef} className="pane">
           <TableView extractedData={extractedData} />
