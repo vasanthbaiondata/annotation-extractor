@@ -6,9 +6,14 @@ import { Paragraph } from "../utils/extractParagraphs";
 type Props = {
   paragraphs: Paragraph[];
   pageSize: { width: number; height: number };
+  onTextClick: (id: string) => void; // ✅ CALLBACK
 };
 
-export function PdfTextOverlay({ paragraphs, pageSize }: Props) {
+export function PdfTextOverlay({
+  paragraphs,
+  pageSize,
+  onTextClick,
+}: Props) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   return (
@@ -21,7 +26,8 @@ export function PdfTextOverlay({ paragraphs, pageSize }: Props) {
     >
       {paragraphs.map((p, i) => (
         <div
-          key={i}
+          key={p.id}
+          onClick={() => onTextClick(p.id)}     // ✅ CLICK SOURCE
           onMouseEnter={() => setHoverIndex(i)}
           onMouseLeave={() => setHoverIndex(null)}
           style={{
@@ -34,7 +40,7 @@ export function PdfTextOverlay({ paragraphs, pageSize }: Props) {
               hoverIndex === i
                 ? "rgba(0,120,255,0.25)"
                 : "transparent",
-            cursor: "text",
+            cursor: "pointer",
           }}
         />
       ))}

@@ -1,4 +1,5 @@
 export type Paragraph = {
+  id: string;       // ✅ UNIQUE ID
   text: string;
   left: number;
   top: number;
@@ -13,7 +14,7 @@ export function extractParagraphs(
 ): Paragraph[] {
   const lines: Paragraph[] = [];
 
-  textContent.items.forEach((item: any) => {
+  textContent.items.forEach((item: any, index: number) => {
     const [, , , , x, y] = item.transform;
     const top = viewport.height - y * scale;
 
@@ -24,6 +25,7 @@ export function extractParagraphs(
       last.width += item.width * scale;
     } else {
       lines.push({
+        id: `p${viewport.pageNumber}_${index}`, // ✅ STABLE ID
         text: item.str,
         left: x * scale,
         top,

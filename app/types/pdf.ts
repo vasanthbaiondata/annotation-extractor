@@ -1,5 +1,6 @@
 export type PdfTextBlock = {
   type: "text";
+  id: string;          // ✅ REQUIRED for scroll mapping
   page: number;
   text: string;
 };

@@ -12,16 +12,14 @@ import { buildListGroups } from "../utils/buildListGroups";
 
 type Props = {
   onExtracted: (blocks: PdfContentBlock[]) => void;
+  onTextSelect: (id: string) => void; // ✅ PASS UP
 };
 
-export default function PdfViewer({ onExtracted }: Props) {
+export default function PdfViewer({ onExtracted, onTextSelect }: Props) {
   const [paragraphs, setParagraphs] = useState<Paragraph[]>([]);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
 
   async function handleRendered({ page, viewport, scale }: any) {
-    /* =========================
-       TEXT EXTRACTION
-       ========================= */
     const textContent = await page.getTextContent();
     const items = textContent.items;
 
@@ -29,9 +27,6 @@ export default function PdfViewer({ onExtracted }: Props) {
     setParagraphs(lines);
     setPageSize({ width: viewport.width, height: viewport.height });
 
-    /* =========================
-       RENDER PAGE TO CANVAS
-       ========================= */
     const imageViewport = page.getViewport({ scale: 2 });
     const pageCanvas = document.createElement("canvas");
     pageCanvas.width = imageViewport.width;
@@ -45,26 +40,14 @@ export default function PdfViewer({ onExtracted }: Props) {
       viewport: imageViewport,
     }).promise;
 
-    /* =========================
-       TEXT BOXES (GEOMETRY)
-       ========================= */
     const boxes = getTextBoxes(items, viewport.height, scale);
 
-    /* =========================
-       FIND ANCHORS (NO HARDCODE)
-       ========================= */
     const header = findAnchorBox(boxes, (t) =>
       t.toLowerCase().includes("interview")
     );
-    const phone = findAnchorBox(boxes, (t) => t.includes("+91"));
-    const mail = findAnchorBox(boxes, (t) => t.includes("@"));
 
-    /* =========================
-       BUILD RAW BLOCKS
-       ========================= */
     const rawBlocks: PdfContentBlock[] = [];
 
-    // Logo near header
     if (header) {
       rawBlocks.push({
         type: "picture",
@@ -75,45 +58,17 @@ export default function PdfViewer({ onExtracted }: Props) {
       });
     }
 
-    // Text blocks (document flow)
+    // ✅ TEXT BLOCKS WITH SAME ID
     lines.forEach((p) => {
       rawBlocks.push({
         type: "text",
+        id: p.id,
         page: page.pageNumber,
         text: p.text,
       });
     });
 
-    // Phone icon
-    if (phone) {
-      rawBlocks.push({
-        type: "picture",
-        page: page.pageNumber,
-        src: cropRelative(pageCanvas, phone, "left"),
-        width: 60,
-        height: 60,
-      });
-    }
-
-    // Mail icon
-    if (mail) {
-      rawBlocks.push({
-        type: "picture",
-        page: page.pageNumber,
-        src: cropRelative(pageCanvas, mail, "left"),
-        width: 60,
-        height: 60,
-      });
-    }
-
-    /* =========================
-       AUTO-DETECT LISTGROUP
-       ========================= */
     const finalBlocks = buildListGroups(rawBlocks);
-
-    /* =========================
-       SEND TO RIGHT PANEL
-       ========================= */
     onExtracted(finalBlocks);
   }
 
@@ -127,7 +82,11 @@ export default function PdfViewer({ onExtracted }: Props) {
         }}
       >
         <PdfCanvas onRendered={handleRendered} />
-        <PdfTextOverlay paragraphs={paragraphs} pageSize={pageSize} />
+        <PdfTextOverlay
+          paragraphs={paragraphs}
+          pageSize={pageSize}
+          onTextClick={onTextSelect} // ✅ CONNECTED
+        />
       </div>
     </div>
   );
